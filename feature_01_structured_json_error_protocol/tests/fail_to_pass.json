@@ -1,0 +1,22 @@
+[
+  "tests/test_json_error_protocol.py::TestJsonErrorProtocolSchema::test_missing_option_emits_json_schema",
+  "tests/test_json_error_protocol.py::TestJsonErrorProtocolSchema::test_json_output_is_valid_utf8_and_parseable",
+  "tests/test_json_error_protocol.py::TestErrorCoverage::test_usage_error",
+  "tests/test_json_error_protocol.py::TestErrorCoverage::test_bad_parameter_invalid_value",
+  "tests/test_json_error_protocol.py::TestErrorCoverage::test_missing_argument",
+  "tests/test_json_error_protocol.py::TestErrorCoverage::test_click_exception",
+  "tests/test_json_error_protocol.py::TestErrorCoverage::test_abort",
+  "tests/test_json_error_protocol.py::TestNestedAndContext::test_nested_command_path",
+  "tests/test_json_error_protocol.py::TestNestedAndContext::test_nested_missing_option",
+  "tests/test_json_error_protocol.py::TestOutputBehavior::test_stdout_unchanged_on_error",
+  "tests/test_json_error_protocol.py::TestOutputBehavior::test_existing_stdout_preserved_before_error",
+  "tests/test_json_error_protocol.py::TestOutputBehavior::test_exactly_one_json_object",
+  "tests/test_json_error_protocol.py::TestUnicodeAndSpecialChars::test_unicode_message_and_param",
+  "tests/test_json_error_protocol.py::TestUnicodeAndSpecialChars::test_special_characters_in_bad_value",
+  "tests/test_json_error_protocol.py::TestStandaloneAndCustomExceptions::test_non_standalone_propagates_exception",
+  "tests/test_json_error_protocol.py::TestStandaloneAndCustomExceptions::test_custom_click_exception_subclass",
+  "tests/test_json_error_protocol.py::TestStandaloneAndCustomExceptions::test_custom_exception_exit_code_preserved",
+  "tests/test_json_error_protocol.py::TestStandaloneAndCustomExceptions::test_no_traceback_in_json_mode",
+  "tests/test_json_error_protocol.py::TestNoArgsAndHelp::test_no_args_is_help_in_json_mode",
+  "tests/test_json_error_protocol.py::TestNoArgsAndHelp::test_help_option_still_works_normally"
+]

@@ -1,0 +1,48 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "veriminds/click-json-error-protocol"
+version = "0.1.0"
+description = "Add an opt-in structured JSON error output mode for Click-managed errors, while preserving default text behavior and exit codes."
+authors = [{ name = "VeriMinds" }]
+keywords = ["click", "python", "cli", "json", "errors", "coding-task-factory"]
+
+[metadata]
+author_name = "VeriMinds"
+author_email = ""
+difficulty = "medium"
+category = "software_engineering"
+tags = ["click", "python", "cli", "json-errors"]
+expert_time_estimate_min = 45.0
+junior_time_estimate_min = 120.0
+
+# Factory metadata.
+repository_url = "https://github.com/pallets/click"
+repository_tag = "08b803c"
+base_commit = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+licence = "BSD-3-Clause"
+language = "python"
+test_runner = "python -m pytest"
+feature_status = "READY"
+feature_name = "F01 Structured JSON Error Protocol"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

@@ -1,0 +1,11 @@
+# Risks and Limitations
+
+- **Precedence is not universally standardized.** NO_COLOR and FORCE_COLOR individually define non-empty-value behavior, but their published examples conflict when both are present. The recommended NO_COLOR-wins policy should be agreed before code is written.
+- **`FORCE_COLOR=0` surprises users.** The strict FORCE_COLOR convention treats every non-empty value, including `0`, as enabled. Click Extra and some ecosystems choose different false-like parsing; semantics must be documented prominently.
+- **Compatibility and output changes.** Enabling forced ANSI on redirected output changes captured strings and can affect snapshots, logs, pipes, or tools that do not render ANSI. Disabling via NO_COLOR can remove styles that users previously saw.
+- **Integration scope.** Central resolution can affect prompts, exceptions, pagers, and progress bars as well as `echo()`/`secho()`. Inconsistent handling across paths would be confusing; changing all consumers may broaden risk.
+- **Explicit configuration semantics.** Click has both per-call color arguments and context-level color settings. Correctly preserving explicit `False`/`True` while resolving `None` requires careful tests, particularly in nested commands.
+- **Third-party overlap.** Click Extra already provides user-visible color options and environment-aware policy. The core feature is useful but should not be presented as globally unique; value lies in Click-native defaults without requiring the extension.
+- **Prior unmerged proposals.** PRs [#3568](https://github.com/pallets/click/pull/3568) and [#3845](https://github.com/pallets/click/pull/3845) proposed related changes and were closed without merge (both labeled `rejected AI`). Their approaches differ in scope/semantics; do not assume rejection establishes a technical design decision, but recheck upstream context before proposing another PR.
+- **Platform limits.** Forcing ANSI sequences cannot make every Windows console, CI renderer, file, or downstream consumer display them correctly.
+- **Research freshness.** The upstream issue, extension docs, and conventions can change. Recheck all external references before implementation and verify any associated upstream PR status.

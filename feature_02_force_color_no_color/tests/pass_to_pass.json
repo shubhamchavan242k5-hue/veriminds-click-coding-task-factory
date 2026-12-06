@@ -1,0 +1,11 @@
+[
+  "tests/test_force_color_no_color.py::test_force_color_zero_disables_forcing",
+  "tests/test_force_color_no_color.py::test_no_color_non_empty_disables_default_color",
+  "tests/test_force_color_no_color.py::test_no_color_overrides_force_color",
+  "tests/test_force_color_no_color.py::test_explicit_color_true_overrides_no_color",
+  "tests/test_force_color_no_color.py::test_explicit_color_false_overrides_force_color",
+  "tests/test_force_color_no_color.py::test_default_auto_detection_unchanged_without_env",
+  "tests/test_force_color_no_color.py::test_context_color_respected_over_env",
+  "tests/test_termui.py::test_progressbar_strip_regression",
+  "tests/test_termui.py::test_choices_list_in_prompt"
+]

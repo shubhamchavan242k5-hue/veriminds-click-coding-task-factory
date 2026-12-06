@@ -1,0 +1,29 @@
+schema_version = "1.4"
+
+[task]
+name = "veriminds/click-async-command-support"
+version = "0.1.0"
+description = "Add narrow asyncio callback support to Click while preserving existing synchronous command behavior."
+authors = [{ name = "VeriMinds" }]
+keywords = ["click", "python", "asyncio", "cli", "commands"]
+
+[metadata]
+author_name = "VeriMinds"
+difficulty = "medium"
+category = "programming"
+tags = ["click", "python", "asyncio", "cli"]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+mcp_servers = []

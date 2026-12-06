@@ -1,0 +1,7 @@
+[
+  "test_async_command_support.py::test_sync_command_compatibility",
+  "test_async_command_support.py::test_sync_callback_returning_awaitable_is_unchanged",
+  "test_async_command_support.py::test_sync_exception_propagates",
+  "tests/test_commands.py::test_invoked_subcommand",
+  "tests/test_chain.py::test_basic_chaining"
+]

@@ -1,0 +1,7 @@
+[
+  "tests/test_reject_repeated_options.py::test_reject_repeated_option",
+  "tests/test_reject_repeated_options.py::test_reject_repeated_option_aliases",
+  "tests/test_reject_repeated_options.py::test_reject_repeated_flag",
+  "tests/test_reject_repeated_options.py::test_reject_repeated_invalid_combinations[kwargs0]",
+  "tests/test_reject_repeated_options.py::test_reject_repeated_invalid_combinations[kwargs1]"
+]

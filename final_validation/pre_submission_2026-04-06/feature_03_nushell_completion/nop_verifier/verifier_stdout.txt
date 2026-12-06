@@ -1,0 +1,2 @@
+REWARD=0.0
+fail_to_pass: pytest exited 1; pass_to_pass: all listed tests passed

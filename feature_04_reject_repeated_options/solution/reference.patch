@@ -1,0 +1,140 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index c3efc74..0bbb377 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -3076,6 +3076,8 @@ class Option(Parameter):
+                      in how it works but supports arbitrary number of
+                      arguments.
+     :param count: this flag makes an option increment an integer.
++    :param reject_repeated: if True, the option can only be used once on the
++                               command line.
+     :param allow_from_autoenv: if this is enabled then the value of this
+                                parameter will be pulled from an environment
+                                variable in case a prefix is defined on the
+@@ -3125,6 +3127,7 @@ class Option(Parameter):
+     default: t.Any | t.Callable[[], t.Any] | None
+ 
+     count: bool
++    reject_repeated: bool
+     allow_from_autoenv: bool
+     show_default: bool | str | None
+     show_choices: bool
+@@ -3149,6 +3152,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        reject_repeated: bool = False,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3196,6 +3200,7 @@ class Option(Parameter):
+         # without reintroducing parallel "was it explicit?" tracking.
+         self.flag_value = flag_value
+         self.count = count
++        self.reject_repeated = reject_repeated
+         if count and self.default is UNSET:
+             self.default = 0
+ 
+@@ -3341,6 +3346,11 @@ class Option(Parameter):
+             raise TypeError("Secondary flag is not valid for non-boolean flag.")
+         if self.is_bool_flag and self.hide_input and self.prompt is not None:
+             raise TypeError("'prompt' with 'hide_input' is not valid for boolean flag.")
++        if self.reject_repeated:
++            if self.multiple:
++                raise TypeError("'reject_repeated' is not valid with 'multiple'.")
++            if self.count:
++                raise TypeError("'reject_repeated' is not valid with 'count'.")
+         if self.count:
+             if self.multiple:
+                 raise TypeError("'count' is not valid with 'multiple'.")
+@@ -3365,6 +3375,7 @@ class Option(Parameter):
+             is_flag=self.is_flag,
+             flag_value=self.flag_activation_value,
+             count=self.count,
++            reject_repeated=self.reject_repeated,
+             hidden=self.hidden,
+         )
+         return info_dict
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..e8ddfd5 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -161,12 +161,23 @@ class _Option:
+         self.nargs = nargs
+         self.const = const
+         self.obj = obj
++        self.reject_repeated = obj.reject_repeated
+ 
+     @property
+     def takes_value(self) -> bool:
+         return self.action in ("store", "append")
+ 
+-    def process(self, value: t.Any, state: _ParsingState) -> None:
++    def process(self, value: t.Any, state: _ParsingState, option_name: str) -> None:
++        if self.reject_repeated:
++            if self.obj in state.seen_options:
++                raise BadOptionUsage(
++                    option_name,
++                    _("Option {name!r} may only be used once.").format(
++                        name=option_name
++                    ),
++                )
++            state.seen_options.add(self.obj)
++
+         if self.action == "store":
+             state.opts[self.dest] = value  # type: ignore
+         elif self.action == "store_const":
+@@ -219,6 +230,7 @@ class _ParsingState:
+         self.largs: list[str] = []
+         self.rargs = rargs
+         self.order: list[CoreParameter] = []
++        self.seen_options: set[object] = set()
+ 
+ 
+ class _OptionParser:
+@@ -385,7 +397,7 @@ class _OptionParser:
+         else:
+             value = UNSET
+ 
+-        option.process(value, state)
++        option.process(value, state, opt)
+ 
+     def _match_short_opt(self, arg: str, state: _ParsingState) -> None:
+         stop = False
+@@ -415,7 +427,7 @@ class _OptionParser:
+             else:
+                 value = UNSET
+ 
+-            option.process(value, state)
++            option.process(value, state, opt)
+ 
+             if stop:
+                 break
+diff --git a/tests/test_info_dict.py b/tests/test_info_dict.py
+index 58babcc..ccf4c1f 100644
+--- a/tests/test_info_dict.py
++++ b/tests/test_info_dict.py
+@@ -24,6 +24,7 @@ HELP_OPTION = (
+         "is_flag": True,
+         "flag_value": True,
+         "count": False,
++        "reject_repeated": False,
+         "hidden": False,
+     },
+ )
+@@ -61,6 +62,7 @@ NUMBER_OPTION = (
+         "is_flag": False,
+         "flag_value": None,
+         "count": False,
++        "reject_repeated": False,
+         "hidden": False,
+     },
+ )
+@@ -202,6 +204,7 @@ HELLO_GROUP = (
+                 "is_flag": True,
+                 "flag_value": True,
+                 "count": False,
++                "reject_repeated": False,
+                 "hidden": False,
+             },
+             id="Flag Option",

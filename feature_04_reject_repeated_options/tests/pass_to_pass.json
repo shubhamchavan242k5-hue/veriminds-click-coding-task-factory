@@ -1,0 +1,13 @@
+[
+  "tests/test_reject_repeated_options.py::test_repeated_option_allowed_by_default",
+  "tests/test_options.py::test_prefixes",
+  "tests/test_options.py::test_invalid_option",
+  "tests/test_options.py::test_invalid_nargs",
+  "tests/test_options.py::test_nargs_tup_composite_mult",
+  "tests/test_options.py::test_counting",
+  "tests/test_options.py::test_multiple_required",
+  "tests/test_options.py::test_multiple_default_help",
+  "tests/test_info_dict.py::test_command[Command]",
+  "tests/test_info_dict.py::test_command[Group]",
+  "tests/test_info_dict.py::test_context"
+]

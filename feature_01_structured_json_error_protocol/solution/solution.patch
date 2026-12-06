@@ -1,0 +1,215 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index c3efc74..e8e191f 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -29,6 +29,7 @@ from .exceptions import BadParameter
+ from .exceptions import ClickException
+ from .exceptions import Exit
+ from .exceptions import MissingParameter
++from .exceptions import _json_error_payload
+ from .exceptions import NoArgsIsHelpError
+ from .exceptions import NoSuchCommand
+ from .exceptions import UsageError
+@@ -103,6 +104,19 @@ def _echo_aborted() -> None:
+     echo(_("Aborted!"), file=sys.stderr)
+ 
+ 
++def _emit_json_error(
++    exc: BaseException,
++    *,
++    ctx: Context | None = None,
++    command_path: str | None = None,
++) -> None:
++    """Emit a structured JSON error object to stderr."""
++    import json
++
++    payload = _json_error_payload(exc, ctx=ctx, command_path=command_path)
++    echo(json.dumps(payload, ensure_ascii=False), err=True)
++
++
+ def _outside_click_stacklevel(skip: cabc.Container[str] = ()) -> int:
+     """Depth of the first stack frame outside Click.
+ 
+@@ -359,6 +373,7 @@ class Context:
+     auto_envvar_prefix: str | None
+     color: bool | None
+     show_default: bool | None
++    error_format: str | None
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+@@ -383,6 +398,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        error_format: str | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -530,6 +546,13 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        if error_format is None and parent is not None:
++            error_format = parent.error_format
++
++        #: Controls how Click-managed errors are rendered. ``"json"`` emits a
++        #: structured JSON object to stderr in standalone mode.
++        self.error_format = error_format
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+@@ -1574,9 +1597,19 @@ class Command:
+         # teardown writes the message and exits, and the outermost handler
+         # holds one policy for every interrupt arriving that late: the
+         # message may be lost, the intended exit code still wins.
++        ctx: Context | None = None
+         report: cabc.Callable[[], None] | None = None
+         exit_code = 1
+ 
++        fallback_error_format = extra.get("error_format")
++        if fallback_error_format is None:
++            fallback_error_format = self.context_settings.get("error_format")
++
++        def _error_format() -> str | None:
++            if isinstance(ctx, Context) and ctx.error_format is not None:
++                return ctx.error_format
++            return fallback_error_format
++
+         try:
+             try:
+                 with self.make_context(prog_name, args, **extra) as ctx:
+@@ -1608,20 +1641,41 @@ class Command:
+                 if not standalone_mode:
+                     raise
+ 
+-                report = _echo_aborted
++                if _error_format() == "json":
++                    report = lambda: _emit_json_error(Abort(), ctx=ctx)
++                else:
++                    report = _echo_aborted
+             except (EOFError, KeyboardInterrupt) as e:
+-                # The blank line closes the terminal's ``^C`` echo.
+-                echo(file=sys.stderr)
+-
+                 if not standalone_mode:
++                    # The blank line closes the terminal's ``^C`` echo.
++                    echo(file=sys.stderr)
+                     raise Abort() from e
+ 
+-                report = _echo_aborted
++                if _error_format() == "json":
++                    report = lambda: _emit_json_error(Abort(), ctx=ctx)
++                else:
++                    # The blank line closes the terminal's ``^C`` echo.
++                    echo(file=sys.stderr)
++                    report = _echo_aborted
+             except ClickException as e:
+                 if not standalone_mode:
+                     raise
+ 
+-                report, exit_code = e.show, e.exit_code
++                err_ctx = e.ctx if getattr(e, "ctx", None) is not None else ctx
++                fmt = (
++                    err_ctx.error_format
++                    if err_ctx is not None and err_ctx.error_format is not None
++                    else fallback_error_format
++                )
++                if fmt == "json":
++                    report = lambda e=e, err_ctx=err_ctx: _emit_json_error(
++                        e,
++                        ctx=err_ctx,
++                        command_path=None if err_ctx is not None else prog_name,
++                    )
++                    exit_code = e.exit_code
++                else:
++                    report, exit_code = e.show, e.exit_code
+             except OSError as e:
+                 if e.errno != errno.EPIPE:
+                     raise
+@@ -1637,6 +1691,8 @@ class Command:
+             if not standalone_mode:
+                 raise
+ 
++            if _error_format() == "json":
++                _emit_json_error(Abort(), ctx=ctx)
+             sys.exit(exit_code)
+ 
+     def _main_shell_completion(
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..acf87bc 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -376,3 +376,71 @@ class Exit(RuntimeError):
+ 
+     def __init__(self, code: int = 0) -> None:
+         self.exit_code = code
++
++
++def _get_help_hint(ctx: Context | None) -> str | None:
++    if ctx is None:
++        return None
++    if ctx.command.get_help_option(ctx) is None:
++        return None
++    help_names = ctx.command.get_help_option_names(ctx)
++    return _("Try '{command} {option}' for help.").format(
++        command=ctx.command_path,
++        option=max(help_names, key=len),
++    )
++
++
++def _get_param_identifier(exc: ClickException) -> str | None:
++    if isinstance(exc, BadParameter):
++        if exc.param is not None:
++            return exc.param.get_error_hint(exc.ctx)
++        if exc.param_hint is not None:
++            return _join_param_hints(exc.param_hint)
++        return None
++    if isinstance(exc, (NoSuchOption, BadOptionUsage)):
++        return exc.option_name
++    return None
++
++
++def _json_error_payload(
++    exc: BaseException, *, ctx: Context | None = None, command_path: str | None = None
++) -> dict[str, t.Any]:
++    """Build a structured JSON payload for a Click-managed error."""
++    err_ctx = ctx
++    if isinstance(exc, ClickException):
++        message = exc.format_message()
++        exit_code = exc.exit_code
++        kind = type(exc).__name__
++        err_ctx = getattr(exc, "ctx", None) or ctx
++        param = _get_param_identifier(exc)
++        hint = _get_help_hint(err_ctx) if isinstance(exc, UsageError) else None
++        # NoArgsIsHelpError prints help text, not a usage hint.
++        if isinstance(exc, NoArgsIsHelpError):
++            hint = None
++    elif isinstance(exc, Abort):
++        message = _("Aborted!")
++        exit_code = 1
++        kind = "Abort"
++        param = None
++        hint = None
++    else:
++        message = str(exc)
++        exit_code = 1
++        kind = type(exc).__name__
++        param = None
++        hint = None
++
++    if command_path is None and err_ctx is not None:
++        command_path = err_ctx.command_path
++
++    payload: dict[str, t.Any] = {
++        "kind": kind,
++        "message": message,
++        "command_path": command_path,
++        "exit_code": exit_code,
++    }
++    if param is not None:
++        payload["param"] = param
++    if hint is not None:
++        payload["hint"] = hint
++    return payload

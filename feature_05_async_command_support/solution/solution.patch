@@ -1,0 +1,194 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 3efb850addc731a977995ea9593905eea9e6f55c..e786918684bbca7565224a21bfd51da8c28ee16a 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -2,6 +2,7 @@
+ 
+ Unreleased
+ 
++- Await asynchronous command callbacks. {issue}`2033`
+ - Drop support for Python 3.10. {pr}`3920` {pr}`3921`
+ - A parameter name that is not a valid Python identifier, or that is a Python
+   keyword, is deprecated and raises `TypeError` in Click 9.0. {pr}`3866`
+diff --git a/docs/commands.md b/docs/commands.md
+index ba064f515afa3092c53de958633f394b378f6011..e079e8492e7846783d08fbd1bd0ebde1248415d6 100644
+--- a/docs/commands.md
++++ b/docs/commands.md
+@@ -24,6 +24,32 @@ For groups, the situation looks different. In this case, the callback fires
+ whenever a subcommand fires.  What this means in practice is that an outer
+ command runs when an inner command runs:
+ 
++Callbacks may also be defined with ``async def``. Click recognizes coroutine
++callbacks, including wrappers that preserve ``__wrapped__``, and runs their
++awaitable results with ``asyncio.run`` when no event loop is already running.
++It returns the resolved value. Synchronous callbacks continue to run and
++return as before, including callbacks that return an awaitable. Callback
++execution keeps the command's context active, so context access and Click
++exceptions work in asynchronous callbacks as they do in synchronous callbacks.
++
++If ``Context.invoke`` is called from inside an already-running asyncio event
++loop, it returns an awaitable for an asynchronous callback. Await that result
++in the caller. Click's synchronous command entry point cannot run inside an
++existing event loop. This provides basic asyncio callback support, not an
++asynchronous version of Click's prompts, parameter callbacks, or shell
++completion.
++
++```{eval-rst}
++.. click:example::
++
++    import asyncio
++
++    @click.command()
++    async def cli():
++        await asyncio.sleep(0)
++        click.echo('Async callback completed')
++```
++
+ ```{eval-rst}
+ .. click:example::
+ 
+diff --git a/src/click/core.py b/src/click/core.py
+index c3efc7437e87b54c74f2b0b4cbf1741c425ade6f..3eabea8ad9174c53fd20b0ebcad63292ef072a3c 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -930,8 +930,29 @@ class Context:
+         else:
+             ctx = self
+ 
++        try:
++            is_async_callback = inspect.iscoroutinefunction(inspect.unwrap(callback))
++        except ValueError:
++            is_async_callback = inspect.iscoroutinefunction(callback)
++
+         with augment_usage_errors(self), ctx:
+-            return callback(*args, **kwargs)
++            value = callback(*args, **kwargs)
++
++            if is_async_callback and inspect.isawaitable(value):
++                import asyncio
++
++                async def _await_result() -> t.Any:
++                    with augment_usage_errors(self), ctx:
++                        return await value
++
++                try:
++                    asyncio.get_running_loop()
++                except RuntimeError:
++                    return asyncio.run(_await_result())
++
++                return _await_result()
++
++            return value
+ 
+     def forward(self, cmd: Command, /, *args: t.Any, **kwargs: t.Any) -> t.Any:
+         """Similar to :meth:`invoke` but fills in default keyword
+diff --git a/tests/test_async.py b/tests/test_async.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..168d0fb1a07aaef3618d2e2243fed57a3ed018fc
+--- /dev/null
++++ b/tests/test_async.py
+@@ -0,0 +1,103 @@
++import asyncio
++
++import click
++from click.testing import CliRunner
++
++
++def test_async_command_callback():
++    @click.command()
++    async def cli():
++        await asyncio.sleep(0)
++        click.echo("async callback")
++        return "done"
++
++    result = CliRunner().invoke(cli, standalone_mode=False)
++
++    assert result.exception is None
++    assert result.output == "async callback\n"
++    assert result.return_value == "done"
++
++
++def test_async_command_context_and_parameters():
++    @click.command()
++    @click.option("--value", type=int, required=True)
++    @click.pass_context
++    async def cli(ctx, value):
++        await asyncio.sleep(0)
++        assert click.get_current_context() is ctx
++        return ctx.params["value"]
++
++    result = CliRunner().invoke(cli, ["--value", "12"], standalone_mode=False)
++
++    assert result.exception is None
++    assert result.return_value == 12
++
++
++def test_async_command_exception_propagates():
++    class CallbackError(Exception):
++        pass
++
++    @click.command()
++    async def cli():
++        await asyncio.sleep(0)
++        raise CallbackError("failed")
++
++    result = CliRunner().invoke(cli, standalone_mode=False)
++
++    assert isinstance(result.exception, CallbackError)
++    assert str(result.exception) == "failed"
++
++
++def test_async_command_exit_code():
++    @click.command()
++    async def cli():
++        await asyncio.sleep(0)
++        click.get_current_context().exit(9)
++
++    result = CliRunner().invoke(cli)
++
++    assert result.exit_code == 9
++
++
++def test_async_commands_in_mixed_chain():
++    @click.group(chain=True)
++    def cli():
++        pass
++
++    @cli.command("sync")
++    def sync_command():
++        return "sync"
++
++    @cli.command("async")
++    async def async_command():
++        await asyncio.sleep(0)
++        return "async"
++
++    @cli.result_callback()
++    def process_results(results):
++        click.echo(" ".join(results))
++
++    result = CliRunner().invoke(cli, ["sync", "async"])
++
++    assert result.exit_code == 0
++    assert result.output == "sync async\n"
++
++
++def test_async_context_invoke_inside_running_loop():
++    @click.command()
++    @click.pass_context
++    async def child(ctx):
++        await asyncio.sleep(0)
++        assert click.get_current_context() is ctx
++        return "child"
++
++    @click.command()
++    @click.pass_context
++    async def cli(ctx):
++        result = await ctx.invoke(child)
++        click.echo(result)
++
++    result = CliRunner().invoke(cli)
++
++    assert result.exit_code == 0
++    assert result.output == "child\n"
++

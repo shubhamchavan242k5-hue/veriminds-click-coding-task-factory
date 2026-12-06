@@ -1,0 +1,12 @@
+[
+  "test_async_command_support.py::test_async_command_runs_and_returns",
+  "test_async_command_support.py::test_async_callback_return_value",
+  "test_async_command_support.py::test_async_exception_propagates",
+  "test_async_command_support.py::test_click_exception_from_async_command_uses_click_exit_code",
+  "test_async_command_support.py::test_async_command_exit_code",
+  "test_async_command_support.py::test_async_callback_has_click_context_and_parameters",
+  "test_async_command_support.py::test_nested_async_group_and_command",
+  "test_async_command_support.py::test_mixed_sync_and_async_chain",
+  "test_async_command_support.py::test_async_result_callback",
+  "test_async_command_support.py::test_context_invoke_awaits_nested_async_callback"
+]

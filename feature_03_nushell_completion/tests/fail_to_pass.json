@@ -1,0 +1,12 @@
+[
+  "tests/test_nushell_completion.py::test_nushell_source_preserves_existing_completer",
+  "tests/test_nushell_completion.py::test_nushell_source_script",
+  "tests/test_nushell_completion.py::test_nushell_get_completion_args[command0-expected0]",
+  "tests/test_nushell_completion.py::test_nushell_get_completion_args[command1-expected1]",
+  "tests/test_nushell_completion.py::test_nushell_get_completion_args[command2-expected2]",
+  "tests/test_nushell_completion.py::test_nushell_get_completion_args[command3-expected3]",
+  "tests/test_nushell_completion.py::test_nushell_format_completion",
+  "tests/test_nushell_completion.py::test_nushell_format_completion_without_help",
+  "tests/test_nushell_completion.py::test_nushell_complete_returns_json_array",
+  "tests/test_nushell_completion.py::test_nushell_registered"
+]

@@ -1,0 +1,12 @@
+[
+  "tests/test_shell_completion.py::test_command",
+  "tests/test_shell_completion.py::test_group",
+  "tests/test_shell_completion.py::test_group_command_same_option",
+  "tests/test_shell_completion.py::test_chained",
+  "tests/test_shell_completion.py::test_help_option",
+  "tests/test_shell_completion.py::test_argument_order",
+  "tests/test_shell_completion.py::test_type_choice",
+  "tests/test_shell_completion.py::test_context_settings",
+  "tests/test_shell_completion.py::test_add_completion_class",
+  "tests/test_shell_completion.py::test_files_closed"
+]

@@ -1,0 +1,98 @@
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..6998f51 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import collections.abc as cabc
++import json
+ import os
+ import re
+ import typing as t
+@@ -268,6 +269,28 @@ Register-ArgumentCompleter -Native -CommandName %(prog_name)s -ScriptBlock {
+ """
+ 
+ 
++# Nushell uses a global external completer closure. Preserve the previously
++# configured completer and delegate commands that are not handled by Click.
++_SOURCE_NUSHELL = """\
++let old_external_completer = $env.config.completions.external.completer
++
++let click_external_completer = {|place|
++    if (($place.command | length) > 0) and ($place.command.0 == '%(prog_name)s') {
++        with-env {
++            %(complete_var)s: 'nushell_complete'
++            COMP_WORDS: ($place.command | to json -r)
++        } { ^%(prog_name)s } | from json
++    } else if $old_external_completer != null {
++        do $old_external_completer $place
++    } else {
++        null
++    }
++}
++
++$env.config.completions.external.completer = $click_external_completer
++"""
++
++
+ class _SourceVarsDict(t.TypedDict):
+     complete_func: str
+     complete_var: str
+@@ -547,8 +570,47 @@ class PowerShellComplete(ShellComplete):
+         return f"{item.type}\n{item.value}\n{help_}"
+ 
+ 
++class NushellComplete(ShellComplete):
++    """Shell completion for Nushell.
++
++    Nushell uses a JSON-based external completer protocol.
++
++    .. versionadded:: 8.6.0
++    """
++
++    name: t.ClassVar[str] = "nushell"
++    source_template: t.ClassVar[str] = _SOURCE_NUSHELL
++
++    def get_completion_args(self) -> tuple[list[str], str]:
++        command = json.loads(os.environ["COMP_WORDS"])
++
++        if not isinstance(command, list) or not all(
++            isinstance(word, str) for word in command
++        ):
++            raise ValueError("Invalid Nushell completion arguments.")
++
++        # Nushell includes the executable and the token being completed.
++        return command[1:-1], command[-1] if len(command) > 1 else ""
++
++    def format_completion(self, item: CompletionItem[str]) -> str:
++        result: dict[str, str] = {"value": item.value}
++
++        if item.help:
++            result["description"] = item.help
++
++        return json.dumps(result, ensure_ascii=False)
++
++    def complete(self) -> str:
++        args, incomplete = self.get_completion_args()
++        completions = self.get_completions(args, incomplete)
++        return (
++            "[" + ",".join(self.format_completion(item) for item in completions) + "]"
++        )
++
++
+ _available_shells: t.Final[dict[str, type[ShellComplete]]] = {
+     "bash": BashComplete,
++    "nushell": NushellComplete,
+     "fish": FishComplete,
+     "powershell": PowerShellComplete,
+     "zsh": ZshComplete,
+@@ -577,6 +639,8 @@ def add_completion_class(
+     return cls
+ 
+ 
++@t.overload
++def get_completion_class(shell: t.Literal["nushell"]) -> type[NushellComplete]: ...
+ @t.overload
+ def get_completion_class(shell: t.Literal["bash"]) -> type[BashComplete]: ...
+ @t.overload

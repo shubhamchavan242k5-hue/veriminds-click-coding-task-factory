@@ -1,0 +1,15 @@
+[
+  "tests/test_json_error_protocol.py::TestBackwardCompatibility::test_default_text_output_unchanged",
+  "tests/test_json_error_protocol.py::TestBackwardCompatibility::test_default_text_for_click_exception_unchanged",
+  "tests/test_json_error_protocol.py::TestBackwardCompatibility::test_default_text_abort_unchanged",
+  "tests/test_basic.py::test_basic_functionality",
+  "tests/test_basic.py::test_basic_group",
+  "tests/test_basic.py::test_return_values",
+  "tests/test_basic.py::test_required_option",
+  "tests/test_arguments.py::test_nargs_star",
+  "tests/test_arguments.py::test_missing_arg",
+  "tests/test_commands.py::test_other_command_invoke",
+  "tests/test_commands.py::test_unprocessed_options",
+  "tests/test_context.py::test_ensure_context_objects",
+  "tests/test_context.py::test_get_context_objects"
+]

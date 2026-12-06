@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="11" skipped="0" tests="11" time="0.507" timestamp="2026-12-06T17:08:04.043404+05:30" hostname="DESKTOP-DK23CSL"><testcase classname="" name="test_async_command_runs_and_returns" time="0.004"><failure message="AssertionError: assert '' == 'Hello, Click!\n'&#10;  &#10;  - Hello, Click!">def test_async_command_runs_and_returns():
+        called = []
+    
+        @click.command()
+        @click.option("--name", default="World")
+        async def cli(name):
+            await asyncio.sleep(0)
+            called.append(name)
+            click.echo(f"Hello, {name}!")
+            return "finished"
+    
+        result = CliRunner().invoke(cli, ["--name", "Click"])
+    
+        assert result.exit_code == 0
+&gt;       assert result.output == "Hello, Click!\n"
+E       AssertionError: assert '' == 'Hello, Click!\n'
+E         
+E         - Hello, Click!
+
+..\..\tests\test_async_command_support.py:21: AssertionError</failure></testcase><testcase classname="" name="test_async_callback_return_value" time="0.003"><failure message="assert &lt;coroutine object test_async_callback_return_value.&lt;locals&gt;.cli at 0x000001A261E4FAC0&gt; == 42&#10; +  where &lt;coroutine object test_async_callback_return_value.&lt;locals&gt;.cli at 0x000001A261E4FAC0&gt; = &lt;Result okay&gt;.return_value">def test_async_callback_return_value():
+        @click.command()
+        @click.option("--value", type=int, default=3)
+        async def cli(value):
+            await asyncio.sleep(0)
+            return value * 2
+    
+        result = CliRunner().invoke(cli, ["--value", "21"], standalone_mode=False)
+    
+        assert result.exception is None
+&gt;       assert result.return_value == 42
+E       assert &lt;coroutine object test_async_callback_return_value.&lt;locals&gt;.cli at 0x000001A261E4FAC0&gt; == 42
+E        +  where &lt;coroutine object test_async_callback_return_value.&lt;locals&gt;.cli at 0x000001A261E4FAC0&gt; = &lt;Result okay&gt;.return_value
+
+..\..\tests\test_async_command_support.py:35: AssertionError</failure></testcase><testcase classname="" name="test_async_exception_propagates" time="0.002"><failure message="AssertionError: assert False&#10; +  where False = isinstance(None, &lt;class 'test_async_command_support.test_async_exception_propagates.&lt;locals&gt;.CallbackError'&gt;)&#10; +    where None = &lt;Result okay&gt;.exception">def test_async_exception_propagates():
+        class CallbackError(Exception):
+            pass
+    
+        @click.command()
+        async def cli():
+            await asyncio.sleep(0)
+            raise CallbackError("callback failed")
+    
+        result = CliRunner().invoke(cli, standalone_mode=False)
+    
+&gt;       assert isinstance(result.exception, CallbackError)
+E       AssertionError: assert False
+E        +  where False = isinstance(None, &lt;class 'test_async_command_support.test_async_exception_propagates.&lt;locals&gt;.CallbackError'&gt;)
+E        +    where None = &lt;Result okay&gt;.exception
+
+..\..\tests\test_async_command_support.py:49: AssertionError</failure></testcase><testcase classname="" name="test_click_exception_from_async_command_uses_click_exit_code" time="0.002"><failure message="assert 0 == 1&#10; +  where 0 = &lt;Result okay&gt;.exit_code">def test_click_exception_from_async_command_uses_click_exit_code():
+        @click.command()
+        async def cli():
+            await asyncio.sleep(0)
+            raise click.ClickException("async failure")
+    
+        result = CliRunner().invoke(cli)
+    
+&gt;       assert result.exit_code == 1
+E       assert 0 == 1
+E        +  where 0 = &lt;Result okay&gt;.exit_code
+
+..\..\tests\test_async_command_support.py:61: AssertionError</failure></testcase><testcase classname="" name="test_async_command_exit_code" time="0.001"><failure message="assert 0 == 7&#10; +  where 0 = &lt;Result okay&gt;.exit_code">def test_async_command_exit_code():
+        @click.command()
+        async def cli():
+            await asyncio.sleep(0)
+            click.echo("before exit")
+            click.get_current_context().exit(7)
+    
+        result = CliRunner().invoke(cli)
+    
+&gt;       assert result.exit_code == 7
+E       assert 0 == 7
+E        +  where 0 = &lt;Result okay&gt;.exit_code
+
+..\..\tests\test_async_command_support.py:74: AssertionError</failure></testcase><testcase classname="" name="test_async_callback_has_click_context_and_parameters" time="0.002"><failure message="AssertionError: assert '' == '8:8\n'&#10;  &#10;  - 8:8">def test_async_callback_has_click_context_and_parameters():
+        @click.command()
+        @click.option("--count", type=int, required=True)
+        @click.pass_context
+        async def cli(ctx, count):
+            await asyncio.sleep(0)
+            assert click.get_current_context() is ctx
+            click.echo(f"{ctx.params['count']}:{count}")
+    
+        result = CliRunner().invoke(cli, ["--count", "8"])
+    
+        assert result.exit_code == 0
+&gt;       assert result.output == "8:8\n"
+E       AssertionError: assert '' == '8:8\n'
+E         
+E         - 8:8
+
+..\..\tests\test_async_command_support.py:90: AssertionError</failure></testcase><testcase classname="" name="test_nested_async_group_and_command" time="0.007"><failure message="AssertionError: assert '' == 'nested:cli\n'&#10;  &#10;  - nested:cli">def test_nested_async_group_and_command():
+        calls = []
+    
+        @click.group()
+        @click.pass_context
+        async def cli(ctx):
+            await asyncio.sleep(0)
+            assert click.get_current_context() is ctx
+            calls.append("group")
+    
+        @cli.command()
+        @click.argument("value")
+        @click.pass_context
+        async def child(ctx, value):
+            await asyncio.sleep(0)
+            assert click.get_current_context() is ctx
+            assert ctx.parent is not None
+            calls.append("child")
+            click.echo(f"{value}:{ctx.parent.info_name}")
+    
+        result = CliRunner().invoke(cli, ["child", "nested"])
+    
+        assert result.exit_code == 0
+&gt;       assert result.output == "nested:cli\n"
+E       AssertionError: assert '' == 'nested:cli\n'
+E         
+E         - nested:cli
+
+..\..\tests\test_async_command_support.py:116: AssertionError</failure></testcase><testcase classname="" name="test_mixed_sync_and_async_chain" time="0.003"><failure message="AssertionError: assert 1 == 0&#10; +  where 1 = &lt;Result TypeError('sequence item 1: expected str instance, coroutine found')&gt;.exit_code">def test_mixed_sync_and_async_chain():
+        @click.group(chain=True)
+        def cli():
+            pass
+    
+        @cli.command("sync")
+        def sync_command():
+            return "sync-result"
+    
+        @cli.command("async")
+        async def async_command():
+            await asyncio.sleep(0)
+            return "async-result"
+    
+        @cli.result_callback()
+        def process_results(results):
+            click.echo("|".join(results))
+    
+        result = CliRunner().invoke(cli, ["sync", "async"])
+    
+&gt;       assert result.exit_code == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = &lt;Result TypeError('sequence item 1: expected str instance, coroutine found')&gt;.exit_code
+
+..\..\tests\test_async_command_support.py:140: AssertionError</failure></testcase><testcase classname="" name="test_async_result_callback" time="0.002"><failure message="AssertionError: assert &lt;coroutine object test_async_result_callback.&lt;locals&gt;.process_result at 0x000001A2626A0110&gt; == 'command-result:processed'&#10; +  where &lt;coroutine object test_async_result_callback.&lt;locals&gt;.process_result at 0x000001A2626A0110&gt; = &lt;Result okay&gt;.return_value">def test_async_result_callback():
+        @click.group(invoke_without_command=True)
+        def cli():
+            return "command-result"
+    
+        @cli.result_callback()
+        async def process_result(result):
+            await asyncio.sleep(0)
+            return f"{result}:processed"
+    
+        result = CliRunner().invoke(cli, standalone_mode=False)
+    
+        assert result.exception is None
+&gt;       assert result.return_value == "command-result:processed"
+E       AssertionError: assert &lt;coroutine object test_async_result_callback.&lt;locals&gt;.process_result at 0x000001A2626A0110&gt; == 'command-result:processed'
+E        +  where &lt;coroutine object test_async_result_callback.&lt;locals&gt;.process_result at 0x000001A2626A0110&gt; = &lt;Result okay&gt;.return_value
+
+..\..\tests\test_async_command_support.py:157: AssertionError</failure></testcase><testcase classname="" name="test_context_invoke_awaits_nested_async_callback" time="0.002"><failure message="AssertionError: assert '' == 'child\n'&#10;  &#10;  - child">def test_context_invoke_awaits_nested_async_callback():
+        @click.command()
+        @click.pass_context
+        async def child(ctx):
+            await asyncio.sleep(0)
+            assert click.get_current_context() is ctx
+            return ctx.info_name
+    
+        @click.command()
+        @click.pass_context
+        async def cli(ctx):
+            value = await ctx.invoke(child)
+            click.echo(value)
+    
+        result = CliRunner().invoke(cli)
+    
+        assert result.exit_code == 0
+&gt;       assert result.output == "child\n"
+E       AssertionError: assert '' == 'child\n'
+E         
+E         - child
+
+..\..\tests\test_async_command_support.py:177: AssertionError</failure></testcase><testcase classname="" name="test_sync_callback_returning_awaitable" time="0.002"><failure message="AssertionError: assert &lt;test_async_command_support.test_sync_callback_returning_awaitable.&lt;locals&gt;.CallbackAwaitable object at 0x000001A2626C06D0&gt; == 'resolved'&#10; +  where &lt;test_async_command_support.test_sync_callback_returning_awaitable.&lt;locals&gt;.CallbackAwaitable object at 0x000001A2626C06D0&gt; = &lt;Result okay&gt;.return_value">def test_sync_callback_returning_awaitable():
+        class CallbackAwaitable:
+            def __await__(self):
+                async def resolve():
+                    await asyncio.sleep(0)
+                    return "resolved"
+    
+                return resolve().__await__()
+    
+        @click.command()
+        def cli():
+            return CallbackAwaitable()
+    
+        result = CliRunner().invoke(cli, standalone_mode=False)
+    
+        assert result.exception is None
+&gt;       assert result.return_value == "resolved"
+E       AssertionError: assert &lt;test_async_command_support.test_sync_callback_returning_awaitable.&lt;locals&gt;.CallbackAwaitable object at 0x000001A2626C06D0&gt; == 'resolved'
+E        +  where &lt;test_async_command_support.test_sync_callback_returning_awaitable.&lt;locals&gt;.CallbackAwaitable object at 0x000001A2626C06D0&gt; = &lt;Result okay&gt;.return_value
+
+..\..\tests\test_async_command_support.py:196: AssertionError</failure></testcase></testsuite></testsuites>

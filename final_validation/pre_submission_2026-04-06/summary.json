@@ -1,0 +1,59 @@
+{
+  "run_date": "2026-04-06",
+  "base_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "docker_harbor_runtime": "NOT RUN (docker/harbor not installed on this machine)",
+  "features": {
+    "feature_01_structured_json_error_protocol": {
+      "base_commit_match": false,
+      "patch_apply_check_exit": 999,
+      "patched_files": [],
+      "fail_to_pass_explicit_exit_0": true,
+      "pass_to_pass_explicit_exit_0": true,
+      "fail_to_pass_tail": "20 passed in 0.24s",
+      "pass_to_pass_tail": "13 passed in 1.16s",
+      "nop_reward": 0.0,
+      "nop_reason": "fail_to_pass: pytest exited 1; pass_to_pass: all listed tests passed",
+      "oracle_reward": 1.0,
+      "oracle_reason": "all fail_to_pass and pass_to_pass tests passed"
+    },
+    "feature_02_force_color_no_color": {
+      "base_commit_match": false,
+      "patch_apply_check_exit": 999,
+      "patched_files": [],
+      "fail_to_pass_explicit_exit_0": true,
+      "pass_to_pass_explicit_exit_0": true,
+      "fail_to_pass_tail": "4 passed in 0.08s",
+      "pass_to_pass_tail": "9 passed in 1.02s",
+      "nop_reward": 0.0,
+      "nop_reason": "fail_to_pass: pytest exited 1; pass_to_pass: all listed tests passed",
+      "oracle_reward": 1.0,
+      "oracle_reason": "fail_to_pass: all tests passed; pass_to_pass: all listed tests passed"
+    },
+    "feature_03_nushell_completion": {
+      "base_commit_match": false,
+      "patch_apply_check_exit": 999,
+      "patched_files": [],
+      "fail_to_pass_explicit_exit_0": true,
+      "pass_to_pass_explicit_exit_0": true,
+      "fail_to_pass_tail": "10 passed in 1.19s",
+      "pass_to_pass_tail": "10 passed in 2.34s",
+      "nop_reward": 0.0,
+      "nop_reason": "fail_to_pass: pytest exited 1; pass_to_pass: all listed tests passed",
+      "oracle_reward": 1.0,
+      "oracle_reason": "fail_to_pass: all tests passed; pass_to_pass: all listed tests passed"
+    },
+    "feature_04_reject_repeated_options": {
+      "base_commit_match": false,
+      "patch_apply_check_exit": 999,
+      "patched_files": [],
+      "fail_to_pass_explicit_exit_0": true,
+      "pass_to_pass_explicit_exit_0": true,
+      "fail_to_pass_tail": "5 passed in 0.06s",
+      "pass_to_pass_tail": "11 passed in 0.28s",
+      "nop_reward": 0.0,
+      "nop_reason": "fail_to_pass: pytest exited 1; pass_to_pass: all listed tests passed",
+      "oracle_reward": 1.0,
+      "oracle_reason": "fail_to_pass: all tests passed; pass_to_pass: all listed tests passed"
+    }
+  }
+}

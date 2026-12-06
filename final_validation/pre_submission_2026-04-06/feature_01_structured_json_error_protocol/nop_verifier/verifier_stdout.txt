@@ -1,0 +1,480 @@
+
+=== fail_to_pass: tests/test_json_error_protocol.py::TestJsonErrorProtocolSchema::test_missing_option_emits_json_schema tests/test_json_error_protocol.py::TestJsonErrorProtocolSchema::test_json_output_is_valid_utf8_and_parseable tests/test_json_error_protocol.py::TestErrorCoverage::test_usage_error tests/test_json_error_protocol.py::TestErrorCoverage::test_bad_parameter_invalid_value tests/test_json_error_protocol.py::TestErrorCoverage::test_missing_argument tests/test_json_error_protocol.py::TestErrorCoverage::test_click_exception tests/test_json_error_protocol.py::TestErrorCoverage::test_abort tests/test_json_error_protocol.py::TestNestedAndContext::test_nested_command_path tests/test_json_error_protocol.py::TestNestedAndContext::test_nested_missing_option tests/test_json_error_protocol.py::TestOutputBehavior::test_stdout_unchanged_on_error tests/test_json_error_protocol.py::TestOutputBehavior::test_existing_stdout_preserved_before_error tests/test_json_error_protocol.py::TestOutputBehavior::test_exactly_one_json_object tests/test_json_error_protocol.py::TestUnicodeAndSpecialChars::test_unicode_message_and_param tests/test_json_error_protocol.py::TestUnicodeAndSpecialChars::test_special_characters_in_bad_value tests/test_json_error_protocol.py::TestStandaloneAndCustomExceptions::test_non_standalone_propagates_exception tests/test_json_error_protocol.py::TestStandaloneAndCustomExceptions::test_custom_click_exception_subclass tests/test_json_error_protocol.py::TestStandaloneAndCustomExceptions::test_custom_exception_exit_code_preserved tests/test_json_error_protocol.py::TestStandaloneAndCustomExceptions::test_no_traceback_in_json_mode tests/test_json_error_protocol.py::TestNoArgsAndHelp::test_no_args_is_help_in_json_mode tests/test_json_error_protocol.py::TestNoArgsAndHelp::test_help_option_still_works_normally ===
+FFFFFFFFFFFFFFFFFFFF                                                     [100%]
+================================== FAILURES ===================================
+______ TestJsonErrorProtocolSchema.test_missing_option_emits_json_schema ______
+
+self = <test_json_error_protocol.TestJsonErrorProtocolSchema object at 0x00000210252A4CD0>
+
+    def test_missing_option_emits_json_schema(self):
+        @click.command("greet", context_settings={"error_format": "json"})
+        @click.option("--name", required=True)
+        def greet(name):
+            click.echo(f"Hello {name}")
+    
+        runner = CliRunner()
+        result = runner.invoke(greet, [])
+    
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>.exit_code
+
+tests\test_json_error_protocol.py:41: AssertionError
+__ TestJsonErrorProtocolSchema.test_json_output_is_valid_utf8_and_parseable ___
+
+self = <test_json_error_protocol.TestJsonErrorProtocolSchema object at 0x00000210252A51D0>
+
+    def test_json_output_is_valid_utf8_and_parseable(self):
+        @click.command("app", context_settings={"error_format": "json"})
+        @click.option("--name", required=True)
+        def app(name):
+            click.echo(name)
+    
+        result = CliRunner().invoke(app, [])
+        # stderr is text here; ensure it is valid JSON and round-trips
+>       payload = json.loads(result.stderr)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_json_error_protocol.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\json\__init__.py:352: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\json\decoder.py:345: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.decoder.JSONDecoder object at 0x000002101F8E34D0>, s = '', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+C:\Python314\Lib\json\decoder.py:363: JSONDecodeError
+_____________________ TestErrorCoverage.test_usage_error ______________________
+
+self = <test_json_error_protocol.TestErrorCoverage object at 0x00000210252A5310>
+
+    def test_usage_error(self):
+        @click.command("cmd", context_settings={"error_format": "json"})
+        def cmd():
+            raise click.UsageError("bad usage")
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>.exit_code
+
+tests\test_json_error_protocol.py:76: AssertionError
+_____________ TestErrorCoverage.test_bad_parameter_invalid_value ______________
+
+self = <test_json_error_protocol.TestErrorCoverage object at 0x00000210252A5090>
+
+    def test_bad_parameter_invalid_value(self):
+        @click.command("cmd", context_settings={"error_format": "json"})
+        @click.option("--count", type=int)
+        def cmd(count):
+            click.echo(count)
+    
+        result = CliRunner().invoke(cmd, ["--count", "nope"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>.exit_code
+
+tests\test_json_error_protocol.py:88: AssertionError
+___________________ TestErrorCoverage.test_missing_argument ___________________
+
+self = <test_json_error_protocol.TestErrorCoverage object at 0x00000210252542B0>
+
+    def test_missing_argument(self):
+        @click.command("cmd", context_settings={"error_format": "json"})
+        @click.argument("name")
+        def cmd(name):
+            click.echo(name)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>.exit_code
+
+tests\test_json_error_protocol.py:102: AssertionError
+___________________ TestErrorCoverage.test_click_exception ____________________
+
+self = <test_json_error_protocol.TestErrorCoverage object at 0x0000021025254180>
+
+    def test_click_exception(self):
+        @click.command("cmd", context_settings={"error_format": "json"})
+        def cmd():
+            raise click.ClickException("something went wrong")
+    
+        result = CliRunner().invoke(cmd, [])
+        assert result.exit_code == 1
+>       payload = _parse_json_error(result)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_json_error_protocol.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+result = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>
+
+    def _parse_json_error(result):
+        """Assert stderr is exactly one JSON object and return it."""
+        assert result.stdout == ""
+        stderr = result.stderr
+>       assert stderr.endswith("\n")
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x00007FF9B2441790>('\n')
+E        +    where <built-in method endswith of str object at 0x00007FF9B2441790> = ''.endswith
+
+tests\test_json_error_protocol.py:11: AssertionError
+________________________ TestErrorCoverage.test_abort _________________________
+
+self = <test_json_error_protocol.TestErrorCoverage object at 0x00000210250F39B0>
+
+    def test_abort(self):
+        @click.command("cmd", context_settings={"error_format": "json"})
+        def cmd():
+            raise click.Abort()
+    
+        result = CliRunner().invoke(cmd, [])
+        assert result.exit_code == 1
+>       payload = _parse_json_error(result)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_json_error_protocol.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+result = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>
+
+    def _parse_json_error(result):
+        """Assert stderr is exactly one JSON object and return it."""
+        assert result.stdout == ""
+        stderr = result.stderr
+>       assert stderr.endswith("\n")
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x00007FF9B2441790>('\n')
+E        +    where <built-in method endswith of str object at 0x00007FF9B2441790> = ''.endswith
+
+tests\test_json_error_protocol.py:11: AssertionError
+________________ TestNestedAndContext.test_nested_command_path ________________
+
+self = <test_json_error_protocol.TestNestedAndContext object at 0x00000210252A56D0>
+
+    def test_nested_command_path(self):
+        @click.group("cli", context_settings={"error_format": "json"})
+        def cli():
+            pass
+    
+        @cli.group("db")
+        def db():
+            pass
+    
+        @db.command("drop")
+        @click.option("--force", is_flag=True)
+        def drop(force):
+            if not force:
+                raise click.UsageError("Refusing to drop without --force")
+    
+        result = CliRunner().invoke(cli, ["db", "drop"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>.exit_code
+
+tests\test_json_error_protocol.py:156: AssertionError
+_______________ TestNestedAndContext.test_nested_missing_option _______________
+
+self = <test_json_error_protocol.TestNestedAndContext object at 0x00000210252A5A90>
+
+    def test_nested_missing_option(self):
+        @click.group(context_settings={"error_format": "json"})
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--count", type=int, required=True)
+        def sub(count):
+            click.echo(count)
+    
+        result = CliRunner().invoke(cli, ["sub"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>.exit_code
+
+tests\test_json_error_protocol.py:172: AssertionError
+______________ TestOutputBehavior.test_stdout_unchanged_on_error ______________
+
+self = <test_json_error_protocol.TestOutputBehavior object at 0x00000210252A5BD0>
+
+    def test_stdout_unchanged_on_error(self):
+        @click.command("cmd", context_settings={"error_format": "json"})
+        @click.option("--name", required=True)
+        def cmd(name):
+            click.echo(f"NAME={name}")
+    
+        result = CliRunner().invoke(cmd, [])
+        assert result.stdout == ""
+>       payload = _parse_json_error(result)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_json_error_protocol.py:187: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+result = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>
+
+    def _parse_json_error(result):
+        """Assert stderr is exactly one JSON object and return it."""
+        assert result.stdout == ""
+        stderr = result.stderr
+>       assert stderr.endswith("\n")
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x00007FF9B2441790>('\n')
+E        +    where <built-in method endswith of str object at 0x00007FF9B2441790> = ''.endswith
+
+tests\test_json_error_protocol.py:11: AssertionError
+_______ TestOutputBehavior.test_existing_stdout_preserved_before_error ________
+
+self = <test_json_error_protocol.TestOutputBehavior object at 0x00000210252A5D10>
+
+    def test_existing_stdout_preserved_before_error(self):
+        @click.group("cli", context_settings={"error_format": "json"})
+        def cli():
+            pass
+    
+        @cli.command("sub")
+        def sub():
+            click.echo("before")
+            raise click.ClickException("boom")
+    
+        result = CliRunner().invoke(cli, ["sub"])
+        assert result.exit_code == 1
+        # stdout should contain the normal output
+>       assert "before" in result.stdout
+E       assert 'before' in ''
+E        +  where '' = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>.stdout
+
+tests\test_json_error_protocol.py:203: AssertionError
+_______________ TestOutputBehavior.test_exactly_one_json_object _______________
+
+self = <test_json_error_protocol.TestOutputBehavior object at 0x00000210252549D0>
+
+    def test_exactly_one_json_object(self):
+        @click.command("cmd", context_settings={"error_format": "json"})
+        @click.option("--name", required=True)
+        def cmd(name):
+            click.echo(name)
+    
+        result = CliRunner().invoke(cmd, [])
+        lines = [line for line in result.stderr.splitlines() if line.strip()]
+>       assert len(lines) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests\test_json_error_protocol.py:216: AssertionError
+__________ TestUnicodeAndSpecialChars.test_unicode_message_and_param __________
+
+self = <test_json_error_protocol.TestUnicodeAndSpecialChars object at 0x00000210252A5E50>
+
+    def test_unicode_message_and_param(self):
+        @click.command("cafÃ©", context_settings={"error_format": "json"})
+        def cmd():
+            raise click.ClickException(" ÃœnÃ¯cÃ¶dÃ© error â€” ðŸ’¥ ")
+    
+        result = CliRunner().invoke(cmd, [])
+        assert result.exit_code == 1
+>       payload = _parse_json_error(result)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_json_error_protocol.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+result = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>
+
+    def _parse_json_error(result):
+        """Assert stderr is exactly one JSON object and return it."""
+        assert result.stdout == ""
+        stderr = result.stderr
+>       assert stderr.endswith("\n")
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x00007FF9B2441790>('\n')
+E        +    where <built-in method endswith of str object at 0x00007FF9B2441790> = ''.endswith
+
+tests\test_json_error_protocol.py:11: AssertionError
+_______ TestUnicodeAndSpecialChars.test_special_characters_in_bad_value _______
+
+self = <test_json_error_protocol.TestUnicodeAndSpecialChars object at 0x00000210252A5F90>
+
+    def test_special_characters_in_bad_value(self):
+        @click.command("cmd", context_settings={"error_format": "json"})
+        @click.argument("name", type=click.Choice(["ok"]))
+        def cmd(name):
+            click.echo(name)
+    
+        result = CliRunner().invoke(cmd, ['"bad\nline"'])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>.exit_code
+
+tests\test_json_error_protocol.py:241: AssertionError
+_ TestStandaloneAndCustomExceptions.test_non_standalone_propagates_exception __
+
+self = <test_json_error_protocol.TestStandaloneAndCustomExceptions object at 0x00000210252A60D0>
+
+    def test_non_standalone_propagates_exception(self):
+        @click.command("cmd", context_settings={"error_format": "json"})
+        @click.option("--name", required=True)
+        def cmd(name):
+            click.echo(name)
+    
+        runner = CliRunner()
+        result = runner.invoke(cmd, [], standalone_mode=False)
+        assert result.exit_code != 0
+>       assert isinstance(result.exception, click.MissingParameter)
+E       assert False
+E        +  where False = isinstance(TypeError("Context.__init__() got an unexpected keyword argument 'error_format'"), <class 'click.exceptions.MissingParameter'>)
+E        +    where TypeError("Context.__init__() got an unexpected keyword argument 'error_format'") = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>.exception
+E        +    and   <class 'click.exceptions.MissingParameter'> = click.MissingParameter
+
+tests\test_json_error_protocol.py:291: AssertionError
+___ TestStandaloneAndCustomExceptions.test_custom_click_exception_subclass ____
+
+self = <test_json_error_protocol.TestStandaloneAndCustomExceptions object at 0x00000210252A6210>
+
+    def test_custom_click_exception_subclass(self):
+        class MyError(click.ClickException):
+            exit_code = 7
+    
+            def format_message(self):
+                return f"CUSTOM:{self.message}"
+    
+        @click.command("cmd", context_settings={"error_format": "json"})
+        def cmd():
+            raise MyError("oh no")
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exit_code == 7
+E       assert 1 == 7
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>.exit_code
+
+tests\test_json_error_protocol.py:307: AssertionError
+_ TestStandaloneAndCustomExceptions.test_custom_exception_exit_code_preserved _
+
+self = <test_json_error_protocol.TestStandaloneAndCustomExceptions object at 0x0000021025254B00>
+
+    def test_custom_exception_exit_code_preserved(self):
+        class MyUsage(click.UsageError):
+            exit_code = 9
+    
+        @click.command("cmd", context_settings={"error_format": "json"})
+        def cmd():
+            raise MyUsage("bad")
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exit_code == 9
+E       assert 1 == 9
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>.exit_code
+
+tests\test_json_error_protocol.py:321: AssertionError
+______ TestStandaloneAndCustomExceptions.test_no_traceback_in_json_mode _______
+
+self = <test_json_error_protocol.TestStandaloneAndCustomExceptions object at 0x0000021025254C30>
+
+    def test_no_traceback_in_json_mode(self):
+        @click.command("cmd", context_settings={"error_format": "json"})
+        def cmd():
+            raise click.ClickException("fail")
+    
+        result = CliRunner().invoke(cmd, [])
+        assert "Traceback" not in result.stderr
+        assert "Traceback" not in result.stdout
+>       payload = _parse_json_error(result)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_json_error_protocol.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+result = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>
+
+    def _parse_json_error(result):
+        """Assert stderr is exactly one JSON object and return it."""
+        assert result.stdout == ""
+        stderr = result.stderr
+>       assert stderr.endswith("\n")
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x00007FF9B2441790>('\n')
+E        +    where <built-in method endswith of str object at 0x00007FF9B2441790> = ''.endswith
+
+tests\test_json_error_protocol.py:11: AssertionError
+_____________ TestNoArgsAndHelp.test_no_args_is_help_in_json_mode _____________
+
+self = <test_json_error_protocol.TestNoArgsAndHelp object at 0x00000210252A6350>
+
+    def test_no_args_is_help_in_json_mode(self):
+        @click.command("cmd", context_settings={"error_format": "json"}, no_args_is_help=True)
+        @click.option("--name")
+        def cmd(name):
+            click.echo(name)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>.exit_code
+
+tests\test_json_error_protocol.py:346: AssertionError
+___________ TestNoArgsAndHelp.test_help_option_still_works_normally ___________
+
+self = <test_json_error_protocol.TestNoArgsAndHelp object at 0x00000210252A6490>
+
+    def test_help_option_still_works_normally(self):
+        @click.command("cmd", context_settings={"error_format": "json"})
+        @click.option("--name")
+        def cmd(name):
+            """A helpful command."""
+            click.echo(name)
+    
+        result = CliRunner().invoke(cmd, ["--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_format'")>.exit_code
+
+tests\test_json_error_protocol.py:362: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_json_error_protocol.py::TestJsonErrorProtocolSchema::test_missing_option_emits_json_schema
+FAILED tests/test_json_error_protocol.py::TestJsonErrorProtocolSchema::test_json_output_is_valid_utf8_and_parseable
+FAILED tests/test_json_error_protocol.py::TestErrorCoverage::test_usage_error
+FAILED tests/test_json_error_protocol.py::TestErrorCoverage::test_bad_parameter_invalid_value
+FAILED tests/test_json_error_protocol.py::TestErrorCoverage::test_missing_argument
+FAILED tests/test_json_error_protocol.py::TestErrorCoverage::test_click_exception
+FAILED tests/test_json_error_protocol.py::TestErrorCoverage::test_abort - Ass...
+FAILED tests/test_json_error_protocol.py::TestNestedAndContext::test_nested_command_path
+FAILED tests/test_json_error_protocol.py::TestNestedAndContext::test_nested_missing_option
+FAILED tests/test_json_error_protocol.py::TestOutputBehavior::test_stdout_unchanged_on_error
+FAILED tests/test_json_error_protocol.py::TestOutputBehavior::test_existing_stdout_preserved_before_error
+FAILED tests/test_json_error_protocol.py::TestOutputBehavior::test_exactly_one_json_object
+FAILED tests/test_json_error_protocol.py::TestUnicodeAndSpecialChars::test_unicode_message_and_param
+FAILED tests/test_json_error_protocol.py::TestUnicodeAndSpecialChars::test_special_characters_in_bad_value
+FAILED tests/test_json_error_protocol.py::TestStandaloneAndCustomExceptions::test_non_standalone_propagates_exception
+FAILED tests/test_json_error_protocol.py::TestStandaloneAndCustomExceptions::test_custom_click_exception_subclass
+FAILED tests/test_json_error_protocol.py::TestStandaloneAndCustomExceptions::test_custom_exception_exit_code_preserved
+FAILED tests/test_json_error_protocol.py::TestStandaloneAndCustomExceptions::test_no_traceback_in_json_mode
+FAILED tests/test_json_error_protocol.py::TestNoArgsAndHelp::test_no_args_is_help_in_json_mode
+FAILED tests/test_json_error_protocol.py::TestNoArgsAndHelp::test_help_option_still_works_normally
+20 failed in 0.75s
+
+
+=== pass_to_pass: tests/test_json_error_protocol.py::TestBackwardCompatibility::test_default_text_output_unchanged tests/test_json_error_protocol.py::TestBackwardCompatibility::test_default_text_for_click_exception_unchanged tests/test_json_error_protocol.py::TestBackwardCompatibility::test_default_text_abort_unchanged tests/test_basic.py::test_basic_functionality tests/test_basic.py::test_basic_group tests/test_basic.py::test_return_values tests/test_basic.py::test_required_option tests/test_arguments.py::test_nargs_star tests/test_arguments.py::test_missing_arg tests/test_commands.py::test_other_command_invoke tests/test_commands.py::test_unprocessed_options tests/test_context.py::test_ensure_context_objects tests/test_context.py::test_get_context_objects ===
+.............                                                            [100%]
+13 passed in 0.54s
+
+REWARD=0.0 (fail_to_pass: pytest exited 1; pass_to_pass: all listed tests passed)

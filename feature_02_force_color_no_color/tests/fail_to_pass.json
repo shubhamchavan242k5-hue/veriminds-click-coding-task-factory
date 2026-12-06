@@ -1,0 +1,6 @@
+[
+  "tests/test_force_color_no_color.py::test_force_color_forces_color_when_not_tty",
+  "tests/test_force_color_no_color.py::test_force_color_empty_string_forces_color",
+  "tests/test_force_color_no_color.py::test_no_color_empty_string_does_not_disable",
+  "tests/test_force_color_no_color.py::test_echo_respects_force_color"
+]

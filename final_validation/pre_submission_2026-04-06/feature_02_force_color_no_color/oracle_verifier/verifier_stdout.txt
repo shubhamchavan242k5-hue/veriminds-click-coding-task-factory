@@ -1,0 +1,2 @@
+REWARD=1.0
+fail_to_pass: all tests passed; pass_to_pass: all listed tests passed
